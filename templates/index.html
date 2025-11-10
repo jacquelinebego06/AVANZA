@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚊 Navegador Transporte GDL - Accesible</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000000;
+            color: #FFFF00;
+            min-height: 100vh;
+            padding: 20px;
+            font-size: 22px;
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #000000;
+            border: 5px solid #FFFF00;
+            border-radius: 20px;
+            padding: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #FFFF00;
+        }
+        
+        h1 {
+            color: #FFFF00;
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(255, 255, 0, 0.3);
+        }
+        
+        .subtitle {
+            color: #FFFF00;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .status-bar {
+            margin-bottom: 30px;
+        }
+        
+        .status-box {
+            padding: 25px;
+            border: 4px solid #FFFF00;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            background: #1a1a00;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .status-gps {
+            background: #1a3300;
+            border-color: #00FF00;
+            color: #00FF00;
+        }
+        
+        .status-gps.error {
+            background: #330000;
+            border-color: #FF0000;
+            color: #FF0000;
+        }
+        
+        .status-info {
+            background: #1a1a00;
+            color: #FFFF00;
+            font-family: monospace;
+            font-size: 1.1em;
+        }
+        
+        #map {
+            height: 500px;
+            border: 5px solid #FFFF00;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 30px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #FFFF00;
+            font-size: 1.8em;
+        }
+        
+        select {
+            width: 100%;
+            padding: 25px;
+            border: 5px solid #FFFF00;
+            border-radius: 15px;
+            font-size: 1.5em;
+            background: #1a1a00;
+            color: #FFFF00;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: 5px solid #00FF00;
+            outline-offset: 3px;
+            background: #2a2a00;
+        }
+        
+        select option {
+            padding: 20px;
+            font-size: 1.2em;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 35px 30px;
+            color: #000000;
+            background: #FFFF00;
+            border: 5px solid #FFFF00;
+            border-radius: 20px;
+            font-size: 1.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        button:hover, button:focus {
+            background: #00FF00;
+            border-color: #00FF00;
+            transform: scale(1.05);
+            outline: 5px solid #FFFFFF;
+            outline-offset: 3px;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary {
+            background: #FFFF00;
+            border-color: #FFFF00;
+        }
+        
+        .btn-success {
+            background: #00FF00;
+            border-color: #00FF00;
+        }
+        
+        .btn-warning {
+            background: #FF6600;
+            border-color: #FF6600;
+            color: #FFFFFF;
+        }
+        
+        .resultado {
+            background: #1a1a00;
+            padding: 30px;
+            border: 5px solid #FFFF00;
+            border-radius: 20px;
+            margin-top: 30px;
+        }
+        
+        .resultado h2 {
+            color: #FFFF00;
+            margin-bottom: 25px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        .resultado h3 {
+            color: #FFFF00;
+            margin: 30px 0 20px 0;
+            font-size: 2em;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-item {
+            background: #000000;
+            padding: 25px;
+            border: 4px solid #FFFF00;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .info-item strong {
+            color: #00FF00;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        .info-item div {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .ruta-pasos {
+            background: #000000;
+            padding: 25px;
+            border: 4px solid #FFFF00;
+            border-radius: 15px;
+        }
+        
+        .paso {
+            margin: 20px 0;
+            padding: 25px;
+            background: #1a1a00;
+            border-left: 8px solid #FFFF00;
+            border-radius: 10px;
+            font-size: 1.4em;
+            line-height: 1.6;
+        }
+        
+        .paso strong {
+            color: #00FF00;
+            font-size: 1.3em;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .paso.transbordo {
+            border-left-color: #FF6600;
+            background: #2a1a00;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            margin-left: 15px;
+            background: #00FF00;
+            color: #000000;
+        }
+        
+        .tracking-info {
+            background: #1a3300;
+            padding: 30px;
+            border: 5px solid #00FF00;
+            border-radius: 20px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .tracking-info strong {
+            font-size: 2em;
+            color: #00FF00;
+            display: block;
+            margin-bottom: 15px;
+        }
+        
+        #distanceInfo {
+            font-size: 1.8em;
+            color: #FFFF00;
+            font-weight: bold;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Accesibilidad mejorada */
+        *:focus {
+            outline: 5px solid #00FF00;
+            outline-offset: 3px;
+        }
+        
+        /* Animación de carga */
+        .loading {
+            text-align: center;
+            color: #FFFF00;
+            font-size: 2em;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                font-size: 18px;
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            #map {
+                height: 350px;
+            }
+            
+            button {
+                font-size: 1.5em;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚊 NAVEGADOR GDL</h1>
+            <p class="subtitle">SISTEMA ACCESIBLE CON GPS</p>
+        </div>
+        
+        <div class="status-bar">
+            <div id="gpsStatus" class="status-box status-gps">
+                📍 DETECTANDO UBICACIÓN...
+            </div>
+            <div id="debugInfo" class="status-box status-info">
+                🔧 SISTEMA INICIANDO...
+            </div>
+        </div>
+        
+        <div id="map"></div>
+        
+        <div class="form-group">
+            <label for="origen">📍 PUNTO DE PARTIDA:</label>
+            <select id="origen" aria-label="Selecciona tu punto de partida">
+                <option value="">SELECCIONA ORIGEN</option>
+                <option value="gps">🌐 MI UBICACIÓN GPS</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="destino">🎯 DESTINO:</label>
+            <select id="destino" aria-label="Selecciona tu destino">
+                <option value="">SELECCIONA DESTINO</option>
+            </select>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-primary" onclick="calcularRuta()" aria-label="Calcular ruta de transporte">
+                🗺️ CALCULAR RUTA
+            </button>
+            <button class="btn-success" onclick="toggleSeguimiento()" aria-label="Activar seguimiento GPS en tiempo real">
+                📍 SEGUIMIENTO GPS
+            </button>
+            <button class="btn-warning" onclick="leerInstrucciones()" aria-label="Repetir instrucciones de audio">
+                🔊 REPETIR AUDIO
+            </button>
+        </div>
+        
+        <div id="trackingInfo" class="tracking-info hidden">
+            <strong>🎯 SEGUIMIENTO ACTIVO</strong>
+            <p id="distanceInfo">Calculando distancia...</p>
+        </div>
+        
+        <div id="resultado" class="resultado hidden"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map, userMarker, routeLayer, watchId;
+        let currentPosition = null;
+        let instruccionesActuales = "";
+        let rutaActual = null;
+        let siguiendo = false;
+        let vozSeleccionada = null;
+        let ultimaDistanciaAnunciada = null;
+        
+        // Configuración de colores por línea
+        const colores = {
+            'L1': '#667eea', 'L2': '#764ba2', 'L3': '#f093fb',
+            'M1': '#38ef7d', 'M2': '#11998e'
+        };
+        
+        const iconos = {
+            'tren': 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-violet.png',
+            'macro': 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+            'user': 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png'
+        };
+        
+        // Seleccionar la mejor voz española disponible
+        function seleccionarMejorVoz() {
+            const voices = speechSynthesis.getVoices();
+            
+            // Prioridad de voces (de mejor a peor calidad)
+            const prioridades = [
+                'Google español', 'Microsoft Helena', 'Microsoft Sabina',
+                'Paulina', 'Monica', 'es-MX', 'es-ES', 'Spanish'
+            ];
+            
+            for (let prioridad of prioridades) {
+                const voz = voices.find(v => 
+                    v.name.includes(prioridad) || v.lang.includes('es')
+                );
+                if (voz) {
+                    vozSeleccionada = voz;
+                    console.log('Voz seleccionada:', voz.name);
+                    return;
+                }
+            }
+            
+            // Fallback a cualquier voz española
+            vozSeleccionada = voices.find(v => v.lang.startsWith('es'));
+        }
+        
+        // Esperar a que las voces estén cargadas
+        if (speechSynthesis.getVoices().length > 0) {
+            seleccionarMejorVoz();
+        }
+        speechSynthesis.onvoiceschanged = seleccionarMejorVoz;
+        
+        function hablar(texto, urgente = false) {
+            if (!('speechSynthesis' in window)) {
+                console.warn('Síntesis de voz no disponible');
+                return;
+            }
+            
+            try {
+                // Cancelar si hay algo hablando (excepto urgente)
+                if (!urgente && speechSynthesis.speaking) {
+                    return;
+                }
+                
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(texto);
+                utterance.lang = 'es-MX';
+                utterance.rate = 0.85; // Velocidad más lenta y clara
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                if (vozSeleccionada) {
+                    utterance.voice = vozSeleccionada;
+                }
+                
+                utterance.onerror = (e) => {
+                    console.error('Error de voz:', e);
+                };
+                
+                speechSynthesis.speak(utterance);
+            } catch (error) {
+                console.error('Error al hablar:', error);
+            }
+        }
+        
+        function initMap() {
+            try {
+                map = L.map('map').setView([20.6767, -103.3475], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap',
+                    maxZoom: 19
+                }).addTo(map);
+            } catch (error) {
+                console.error('Error al iniciar mapa:', error);
+                document.getElementById('debugInfo').innerHTML = '❌ ERROR EN MAPA';
+            }
+        }
+        
+        function populateSelects() {
+            const origenSelect = document.getElementById('origen');
+            const destinoSelect = document.getElementById('destino');
+            
+            const estaciones = [
+                "Periférico Norte", "Auditorio", "San Juan de Ocotán", "Atemajac", "Dermatológico",
+                "Avila Camacho", "División del Norte", "Urdaneta", "Unidad Deportiva", "Mexicaltzingo",
+                "Juárez", "Refugio", "Mezquitán", "Belisario Domínguez", "Oblatos", "Tetlán",
+                "Washington", "Santa Filomena", "Periférico Sur",
+                "Arcos de Zapopan", "Periférico Belenes", "Mercado del Mar", "Zapopan Centro",
+                "Plaza Patria", "Circunvalación Country", "La Normal", "Santuario",
+                "Guadalajara Centro", "Independencia", "Plaza de la Bandera", "CUCEI",
+                "Revolución", "Río Nilo", "Tlaquepaque Centro", "Lázaro Cárdenas",
+                "Central de Autobuses",
+                "Barranca de Huentitán", "El Batán", "Independencia Norte", "Miguel Hidalgo",
+                "Zoológico", "Huentitán", "Alameda", "Hospital Civil", "Bicentenario",
+                "San Juan de Dios", "La Paz", "Agua Azul", "Niños Héroes",
+                "Héroe de Nacozari", "Las Juntas", "Miravalle", "Fray Angélico",
+                "Carretera a Chapala", "ITESO", "López Mateos Sur", "Plaza del Sol",
+                "La Cantera", "Estadio Chivas"
+            ];
+            
+            estaciones.sort().forEach(est => {
+                const opt1 = document.createElement('option');
+                opt1.value = est;
+                opt1.textContent = est;
+                origenSelect.appendChild(opt1);
+                
+                const opt2 = document.createElement('option');
+                opt2.value = est;
+                opt2.textContent = est;
+                destinoSelect.appendChild(opt2);
+            });
+        }
+        
+        function obtenerUbicacion() {
+            if (!navigator.geolocation) {
+                document.getElementById('gpsStatus').innerHTML = '❌ GPS NO DISPONIBLE';
+                document.getElementById('gpsStatus').classList.add('error');
+                hablar('GPS no disponible en este dispositivo', true);
+                return;
+            }
+            
+            document.getElementById('gpsStatus').innerHTML = '⏳ OBTENIENDO GPS...';
+            
+            const opciones = {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            };
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    currentPosition = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                        accuracy: position.coords.accuracy
+                    };
+                    
+                    document.getElementById('debugInfo').innerHTML = 
+                        `🔧 GPS: ${currentPosition.lat.toFixed(6)}, ${currentPosition.lng.toFixed(6)}<br>Precisión: ${Math.round(currentPosition.accuracy)}m`;
+                    document.getElementById('gpsStatus').innerHTML = '✅ GPS ACTIVO';
+                    document.getElementById('gpsStatus').classList.remove('error');
+                    
+                    if (userMarker) {
+                        userMarker.setLatLng([currentPosition.lat, currentPosition.lng]);
+                    } else {
+                        userMarker = L.marker([currentPosition.lat, currentPosition.lng], {
+                            icon: L.icon({
+                                iconUrl: iconos.user,
+                                shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                                iconSize: [25, 41],
+                                iconAnchor: [12, 41]
+                            })
+                        }).addTo(map).bindPopup('📍 TÚ ESTÁS AQUÍ');
+                    }
+                    
+                    map.setView([currentPosition.lat, currentPosition.lng], 15);
+                    encontrarEstacionCercana();
+                    hablar('G P S activado correctamente');
+                },
+                (error) => {
+                    let mensaje = 'Error desconocido de GPS';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            mensaje = 'PERMISO GPS DENEGADO';
+                            hablar('Por favor activa los permisos de ubicación', true);
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            mensaje = 'UBICACIÓN NO DISPONIBLE';
+                            hablar('No se pudo obtener tu ubicación', true);
+                            break;
+                        case error.TIMEOUT:
+                            mensaje = 'TIEMPO DE ESPERA AGOTADO';
+                            hablar('La ubicación tardó demasiado', true);
+                            break;
+                    }
+                    document.getElementById('gpsStatus').innerHTML = '❌ ' + mensaje;
+                    document.getElementById('gpsStatus').classList.add('error');
+                    document.getElementById('debugInfo').innerHTML = '🔧 ERROR: ' + error.message;
+                },
+                opciones
+            );
+        }
+        
+        function calcularDistancia(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                     Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                     Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+        
+        function encontrarEstacionCercana() {
+            if (!currentPosition) return null;
+            
+            fetch('/estacion-cercana', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({lat: currentPosition.lat, lng: currentPosition.lng})
+            })
+            .then(res => res.json())
+            .then(data => {
+                const distM = Math.round(data.distancia);
+                const tipoIcon = data.tipo === 'tren' ? '🚊' : '🚌';
+                document.getElementById('gpsStatus').innerHTML = 
+                    `✅ MÁS CERCANA:<br>${tipoIcon} <strong>${data.estacion}</strong><br>(${distM} METROS)`;
+                hablar(`Estación más cercana: ${data.estacion}. A ${distM} metros`);
+            })
+            .catch(error => {
+                console.error('Error al buscar estación:', error);
+            });
+        }
+        
+        function calcularRuta() {
+            let origen = document.getElementById('origen').value;
+            const destino = document.getElementById('destino').value;
+            
+            if (!destino) {
+                hablar('Por favor selecciona un destino', true);
+                alert('⚠️ SELECCIONA UN DESTINO');
+                return;
+            }
+            
+            if (origen === 'gps') {
+                if (!currentPosition) {
+                    hablar('Activando G P S, espera un momento', true);
+                    alert('⏳ ACTIVANDO GPS...');
+                    obtenerUbicacion();
+                    setTimeout(() => calcularRuta(), 3000);
+                    return;
+                }
+                
+                hablar('Buscando estación más cercana');
+                fetch('/estacion-cercana', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({lat: currentPosition.lat, lng: currentPosition.lng})
+                })
+                .then(res => res.json())
+                .then(data => {
+                    origen = data.estacion;
+                    continuarCalculo(origen, destino);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    hablar('Error al buscar estación', true);
+                });
+            } else {
+                continuarCalculo(origen, destino);
+            }
+        }
+        
+        function continuarCalculo(origen, destino) {
+            if (!origen) {
+                hablar('Por favor selecciona un origen', true);
+                alert('⚠️ SELECCIONA UN ORIGEN');
+                return;
+            }
+            
+            if (origen === destino) {
+                hablar('El origen y destino no pueden ser iguales', true);
+                alert('⚠️ SELECCIONA ESTACIONES DIFERENTES');
+                return;
+            }
+            
+            hablar('Calculando ruta, por favor espera');
+            
+            fetch('/calcular', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `origen=${encodeURIComponent(origen)}&destino=${encodeURIComponent(destino)}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    hablar(data.error, true);
+                    alert('❌ ' + data.error);
+                    return;
+                }
+                
+                rutaActual = data.ruta_coords;
+                mostrarResultado(data, origen, destino);
+                dibujarRuta(data.ruta_coords);
+                
+                let texto = `Ruta calculada exitosamente. `;
+                if (data.tipo === 'directa') {
+                    const tipo = data.ruta_coords[0].tipo === 'tren' ? 'tren ligero' : 'macrobús';
+                    texto += `Viaje directo en ${tipo}. `;
+                } else {
+                    texto += `Requiere hacer transbordo en la estación ${data.transbordo}. `;
+                }
+                texto += `Total: ${data.paradas} paradas. Tiempo estimado: ${data.tiempo} minutos.`;
+                instruccionesActuales = texto;
+                hablar(texto);
+            })
+            .catch(err => {
+                console.error(err);
+                hablar('Error al calcular la ruta', true);
+                alert('❌ ERROR AL CALCULAR RUTA');
+            });
+        }
+        
+        function mostrarResultado(data, origen, destino) {
+            const resultado = document.getElementById('resultado');
+            resultado.classList.remove('hidden');
+            
+            let html = `<h2>🗺️ RUTA CALCULADA</h2>`;
+            
+            html += `<div class="info-grid">`;
+            html += `<div class="info-item"><strong>📍 ORIGEN</strong><div>${origen}</div></div>`;
+            html += `<div class="info-item"><strong>🎯 DESTINO</strong><div>${destino}</div></div>`;
+            html += `<div class="info-item"><strong>⏱️ TIEMPO</strong><div>${data.tiempo} MIN</div></div>`;
+            html += `<div class="info-item"><strong>🚉 PARADAS</strong><div>${data.paradas}</div></div>`;
+            html += `</div>`;
+            
+            html += `<div class="ruta-pasos"><h3>📋 INSTRUCCIONES:</h3>`;
+            
+            if (data.tipo === 'directa') {
+                const tipo = data.ruta_coords[0].tipo;
+                const tipoTexto = tipo === 'tren' ? '🚊 TREN LIGERO' : '🚌 MACROBÚS';
+                html += `<div class="paso ${tipo}">`;
+                html += `<strong>PASO 1:</strong> Aborda el ${tipoTexto} en la estación <strong>${origen}</strong>`;
+                html += `<span class="badge">${data.linea}</span>`;
+                html += `</div>`;
+                
+                if (data.ruta.length > 3) {
+                    html += `<div class="paso ${tipo}">`;
+                    html += `<strong>PASO 2:</strong> Permanece a bordo. Pasarás por ${data.ruta.length - 2} estaciones intermedias`;
+                    html += `</div>`;
+                }
+                
+                html += `<div class="paso ${tipo}">`;
+                html += `<strong>PASO ${data.ruta.length > 3 ? '3' : '2'}:</strong> Desciende en la estación <strong>${destino}</strong>`;
+                html += `</div>`;
+            } else {
+                const tipo1 = data.ruta_coords[0].tipo;
+                const tipo2 = data.ruta_coords[data.ruta_coords.length-1].tipo;
+                const texto1 = tipo1 === 'tren' ? '🚊 TREN' : '🚌 MACRO';
+                const texto2 = tipo2 === 'tren' ? '🚊 TREN' : '🚌 MACRO';
+                
+                html += `<div class="paso ${tipo1}">`;
+                html += `<strong>PASO 1:</strong> Aborda ${texto1} en <strong>${origen}</strong>`;
+                html += `<span class="badge">${data.linea1}</span>`;
+                html += `</div>`;
+                
+                html += `<div class="paso transbordo">`;
+                html += `<strong>PASO 2:</strong> 🔄 TRANSBORDO - Desciende en <strong>${data.transbordo}</strong> y cambia de línea`;
+                html += `</div>`;
+                
+                html += `<div class="paso ${tipo2}">`;
+                html += `<strong>PASO 3:</strong> Continúa en ${texto2}`;
+                html += `<span class="badge">${data.linea2}</span>`;
+                html += `</div>`;
+                
+                html += `<div class="paso ${tipo2}">`;
+                html += `<strong>PASO 4:</strong> Desciende en <strong>${destino}</strong>`;
+                html += `</div>`;
+            }
+            
+            html += `</div>`;
+            resultado.innerHTML = html;
+            
+            // Scroll suave al resultado
+            resultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function dibujarRuta(rutaCoords) {
+            if (routeLayer) {
+                map.removeLayer(routeLayer);
+            }
+            
+            const latlngs = rutaCoords.map(e => [e.lat, e.lng]);
+            const color = colores[rutaCoords[0].linea] || '#FFFF00';
+            
+            routeLayer = L.polyline(latlngs, {
+                color: color,
+                weight: 8,
+                opacity: 0.9
+            }).addTo(map);
+            
+            // Marcadores de inicio y fin
+            rutaCoords.forEach((est, i) => {
+                if (i === 0 || i === rutaCoords.length - 1) {
+                    const icon = est.tipo === 'tren' ? iconos.tren : iconos.macro;
+                    L.marker([est.lat, est.lng], {
+                        icon: L.icon({
+                            iconUrl: icon,
+                            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                            iconSize: [35, 51],
+                            iconAnchor: [17, 51]
+                        })
+                    }).addTo(map).bindPopup(`<b style="font-size:16px">${est.nombre}</b>`);
+                }
+            });
+            
+            map.fitBounds(routeLayer.getBounds(), {padding: [50, 50]});
+        }
+        
+        function toggleSeguimiento() {
+            if (!rutaActual) {
+                hablar('Primero debes calcular una ruta', true);
+                alert('⚠️ PRIMERO CALCULA UNA RUTA');
+                return;
+            }
+            
+            if (siguiendo) {
+                detenerSeguimiento();
+            } else {
+                iniciarSeguimiento();
+            }
+        }
+        
+        function iniciarSeguimiento() {
+            siguiendo = true;
+            ultimaDistanciaAnunciada = null;
+            document.getElementById('trackingInfo').classList.remove('hidden');
+            hablar('Seguimiento G P S iniciado. Te avisaré cuando te acerques al destino');
+            
+            const opciones = {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            };
+            
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    currentPosition = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                        accuracy: position.coords.accuracy
+                    };
+                    
+                    if (userMarker) {
+                        userMarker.setLatLng([currentPosition.lat, currentPosition.lng]);
+                    }
+                    
+                    verificarDistancia();
+                },
+                (error) => {
+                    console.error('Error GPS seguimiento:', error);
+                    document.getElementById('distanceInfo').innerHTML = 
+                        '❌ ERROR EN SEGUIMIENTO GPS';
+                },
+                opciones
+            );
+        }
+        
+        function detenerSeguimiento() {
+            if (watchId) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            siguiendo = false;
+            ultimaDistanciaAnunciada = null;
+            document.getElementById('trackingInfo').classList.add('hidden');
+            hablar('Seguimiento detenido');
+        }
+        
+        function verificarDistancia() {
+            if (!rutaActual || !currentPosition) return;
+            
+            const destino = rutaActual[rutaActual.length - 1];
+            const dist = calcularDistancia(
+                currentPosition.lat, currentPosition.lng,
+                destino.lat, destino.lng
+            );
+            
+            const distM = Math.round(dist * 1000);
+            document.getElementById('distanceInfo').innerHTML = 
+                `📏 DISTANCIA A ${destino.nombre}:<br><strong style="font-size:2.5em">${distM} METROS</strong>`;
+            
+            // Anuncios de distancia con histéresis para evitar repeticiones
+            if (distM <= 1000 && distM > 500 && ultimaDistanciaAnunciada !== 1000) {
+                hablar('Te encuentras a mil metros del destino', true);
+                ultimaDistanciaAnunciada = 1000;
+            } else if (distM <= 500 && distM > 200 && ultimaDistanciaAnunciada !== 500) {
+                hablar('500 metros al destino', true);
+                ultimaDistanciaAnunciada = 500;
+            } else if (distM <= 200 && distM > 100 && ultimaDistanciaAnunciada !== 200) {
+                hablar('Prepárate para descender. 200 metros al destino', true);
+                ultimaDistanciaAnunciada = 200;
+            } else if (distM <= 100 && distM > 50 && ultimaDistanciaAnunciada !== 100) {
+                hablar('100 metros. Muy cerca del destino', true);
+                ultimaDistanciaAnunciada = 100;
+            } else if (distM <= 50 && ultimaDistanciaAnunciada !== 50) {
+                hablar('Has llegado a tu destino', true);
+                ultimaDistanciaAnunciada = 50;
+                setTimeout(detenerSeguimiento, 3000);
+            }
+        }
+        
+        function leerInstrucciones() {
+            if (instruccionesActuales) {
+                hablar('Repitiendo instrucciones. ' + instruccionesActuales, true);
+            } else {
+                hablar('Aún no has calculado ninguna ruta. Por favor selecciona origen y destino', true);
+            }
+        }
+        
+        window.onload = function() {
+            try {
+                initMap();
+                populateSelects();
+                
+                // Intentar obtener ubicación después de un momento
+                setTimeout(() => {
+                    obtenerUbicacion();
+                }, 1000);
+                
+                hablar('Bienvenido al navegador de transporte de Guadalajara. Sistema accesible con G P S en tiempo real');
+            } catch (error) {
+                console.error('Error al iniciar:', error);
+                hablar('Error al iniciar la aplicación', true);
+            }
+        }
+        
+        // Prevenir cierre accidental
+        window.addEventListener('beforeunload', function(e) {
+            if (siguiendo) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+</body>
+</html>
