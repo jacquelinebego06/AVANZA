@@ -3,632 +3,293 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🚊 Navegador Transporte GDL - Accesible</title>
+    <title>🚊 Navegador Transporte GDL</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: #000000;
-            color: #FFFF00;
-            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
         
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: #000000;
-        }
-        
-        /* HEADER PROFESIONAL CON ALTO CONTRASTE */
-        .header {
-            background: linear-gradient(135deg, #1a1a00 0%, #000000 100%);
-            padding: 30px 25px;
-            border-bottom: 5px solid #FFFF00;
-            box-shadow: 0 6px 25px rgba(255, 255, 0, 0.3);
-        }
-        
-        .header-content {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        
-        .logo {
-            font-size: 3em;
-            filter: drop-shadow(3px 3px 6px rgba(255, 255, 0, 0.5));
-        }
-        
-        .header-text h1 {
-            font-size: 2.5em;
-            font-weight: 800;
-            margin-bottom: 8px;
-            text-shadow: 3px 3px 6px rgba(255, 255, 0, 0.4);
-            letter-spacing: 1px;
-        }
-        
-        .subtitle {
-            font-size: 1.3em;
-            opacity: 0.9;
-            font-weight: 600;
-        }
-        
-        /* STATUS BAR ELEGANTE */
-        .status-bar {
-            padding: 25px;
-            background: #0a0a00;
-            display: grid;
-            gap: 20px;
-        }
-        
-        .status-box {
-            padding: 25px 30px;
-            border-radius: 20px;
-            border: 4px solid #FFFF00;
-            font-size: 1.4em;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            box-shadow: 0 6px 20px rgba(255, 255, 0, 0.2),
-                        inset 0 2px 10px rgba(255, 255, 0, 0.1);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .status-box::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 0, 0.2), transparent);
-            transition: left 0.5s;
-        }
-        
-        .status-box:hover::before {
-            left: 100%;
-        }
-        
-        .status-box:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(255, 255, 0, 0.3),
-                        inset 0 2px 10px rgba(255, 255, 0, 0.15);
-            border-color: #00FF00;
-        }
-        
-        .status-gps {
-            background: linear-gradient(135deg, #1a3300 0%, #0d1a00 100%);
-            border-color: #00FF00;
-            color: #00FF00;
-        }
-        
-        .status-gps.error {
-            background: linear-gradient(135deg, #330000 0%, #1a0000 100%);
-            border-color: #FF0000;
-            color: #FF0000;
-            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97);
-        }
-        
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
-            20%, 40%, 60%, 80% { transform: translateX(8px); }
-        }
-        
-        .status-info {
-            background: linear-gradient(135deg, #1a1a00 0%, #0d0d00 100%);
-            color: #FFFF00;
-            font-family: 'Courier New', monospace;
-            font-size: 1.2em;
-        }
-        
-        .icon-badge {
-            font-size: 2.5em;
-            filter: drop-shadow(2px 2px 6px rgba(255, 255, 0, 0.6));
-            animation: pulse 2s ease-in-out infinite;
+        /* Animaciones personalizadas */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
         
         @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .7;
+            }
         }
         
-        /* MAPA PROFESIONAL CON MARCO ELEGANTE */
-        .map-container {
-            padding: 25px;
-            background: #0a0a00;
+        .animate-slide-in {
+            animation: slideIn 0.5s ease-out;
         }
         
-        .map-wrapper {
-            position: relative;
-            border-radius: 25px;
-            overflow: hidden;
-            border: 6px solid #FFFF00;
-            box-shadow: 0 10px 40px rgba(255, 255, 0, 0.3),
-                        inset 0 0 20px rgba(255, 255, 0, 0.1);
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
         
-        .map-wrapper::before {
-            content: '';
-            position: absolute;
-            top: -2px;
-            left: -2px;
-            right: -2px;
-            bottom: -2px;
-            background: linear-gradient(45deg, #FFFF00, #00FF00, #FFFF00);
-            border-radius: 25px;
-            z-index: -1;
-            opacity: 0.5;
-            filter: blur(10px);
+        /* Gradientes personalizados */
+        .gradient-yellow {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
         }
         
+        .gradient-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .gradient-orange {
+            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+        }
+        
+        /* Mapa con sombra mejorada */
         #map {
-            height: 450px;
-            border-radius: 20px;
+            box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.3),
+                        0 0 0 1px rgba(251, 191, 36, 0.1);
         }
         
-        /* CONTROLES MODERNOS Y GRANDES */
-        .controls {
-            padding: 25px;
-            background: #000000;
-        }
-        
-        .form-group {
-            margin-bottom: 30px;
-            position: relative;
-        }
-        
-        label {
-            display: block;
-            font-weight: 800;
-            margin-bottom: 15px;
-            color: #FFFF00;
-            font-size: 1.8em;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            text-shadow: 2px 2px 4px rgba(255, 255, 0, 0.3);
-        }
-        
-        label .icon {
-            font-size: 1.3em;
-            filter: drop-shadow(2px 2px 4px rgba(255, 255, 0, 0.5));
-        }
-        
+        /* Select personalizado */
         select {
-            width: 100%;
-            padding: 25px;
-            border: 5px solid #FFFF00;
-            border-radius: 20px;
-            font-size: 1.4em;
-            background: #1a1a00;
-            color: #FFFF00;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 15px rgba(255, 255, 0, 0.2),
-                        inset 0 2px 8px rgba(255, 255, 0, 0.1);
-            appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFF00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23fbbf24' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.75rem center;
             background-repeat: no-repeat;
-            background-position: right 20px center;
-            background-size: 30px;
-            padding-right: 60px;
+            background-size: 1.5em 1.5em;
+            padding-right: 3rem;
         }
         
-        select:hover {
-            border-color: #00FF00;
-            background: #2a2a00;
-            box-shadow: 0 6px 20px rgba(255, 255, 0, 0.3),
-                        inset 0 2px 8px rgba(255, 255, 0, 0.15);
-            transform: translateY(-2px);
+        /* Botones con efecto glassmorphism */
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.8);
         }
         
-        select:focus {
-            outline: none;
-            border-color: #00FF00;
-            box-shadow: 0 0 0 6px rgba(0, 255, 0, 0.3),
-                        0 6px 20px rgba(255, 255, 0, 0.3);
-            background: #2a2a00;
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 10px;
         }
         
-        /* BOTONES PROFESIONALES GRANDES */
-        .button-group {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 20px;
-            padding: 25px;
-            background: #000000;
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
         }
         
-        button {
-            padding: 30px 35px;
-            color: #000000;
-            background: linear-gradient(135deg, #FFFF00 0%, #CCCC00 100%);
-            border: 5px solid #FFFF00;
-            border-radius: 20px;
-            font-size: 1.6em;
-            font-weight: 800;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            box-shadow: 0 8px 25px rgba(255, 255, 0, 0.4),
-                        inset 0 2px 10px rgba(255, 255, 255, 0.3);
-            position: relative;
-            overflow: hidden;
+        ::-webkit-scrollbar-thumb {
+            background: #fbbf24;
+            border-radius: 5px;
         }
         
-        button::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.5);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-        
-        button:hover::before {
-            width: 400px;
-            height: 400px;
-        }
-        
-        button:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 35px rgba(255, 255, 0, 0.6),
-                        inset 0 2px 10px rgba(255, 255, 255, 0.4);
-            border-color: #00FF00;
-            background: linear-gradient(135deg, #00FF00 0%, #00CC00 100%);
-        }
-        
-        button:active {
-            transform: translateY(-2px);
-        }
-        
-        button:focus {
-            outline: 6px solid #00FF00;
-            outline-offset: 4px;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #FFFF00 0%, #FFDD00 100%);
-        }
-        
-        .btn-success {
-            background: linear-gradient(135deg, #00FF00 0%, #00DD00 100%);
-        }
-        
-        .btn-warning {
-            background: linear-gradient(135deg, #FF6600 0%, #FF4400 100%);
-            color: #FFFFFF;
-            border-color: #FF6600;
-        }
-        
-        .btn-warning:hover {
-            background: linear-gradient(135deg, #FF8800 0%, #FF6600 100%);
-            border-color: #FFFF00;
-        }
-        
-        /* RESULTADOS ELEGANTES */
-        .resultado {
-            background: linear-gradient(135deg, #1a1a00 0%, #0d0d00 100%);
-            padding: 35px;
-            margin: 25px;
-            border-radius: 25px;
-            border: 5px solid #FFFF00;
-            box-shadow: 0 10px 40px rgba(255, 255, 0, 0.3);
-        }
-        
-        .resultado h2 {
-            color: #FFFF00;
-            margin-bottom: 30px;
-            font-size: 2.5em;
-            text-align: center;
-            font-weight: 900;
-            text-shadow: 3px 3px 6px rgba(255, 255, 0, 0.4);
-            letter-spacing: 2px;
-        }
-        
-        .resultado h3 {
-            color: #00FF00;
-            margin: 30px 0 20px 0;
-            font-size: 2em;
-            font-weight: 800;
-            text-shadow: 2px 2px 4px rgba(0, 255, 0, 0.3);
-        }
-        
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-        
-        .info-item {
-            background: #000000;
-            padding: 25px;
-            border-radius: 20px;
-            text-align: center;
-            border: 4px solid #FFFF00;
-            box-shadow: 0 4px 15px rgba(255, 255, 0, 0.2);
-            transition: all 0.3s;
-        }
-        
-        .info-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(255, 255, 0, 0.4);
-            border-color: #00FF00;
-        }
-        
-        .info-item strong {
-            color: #00FF00;
-            display: block;
-            margin-bottom: 12px;
-            font-size: 1.4em;
-            font-weight: 800;
-            text-shadow: 2px 2px 4px rgba(0, 255, 0, 0.3);
-        }
-        
-        .info-item div {
-            font-size: 1.8em;
-            font-weight: 800;
-            color: #FFFF00;
-        }
-        
-        /* PASOS DE RUTA PROFESIONALES */
-        .ruta-pasos {
-            background: #000000;
-            padding: 30px;
-            border-radius: 20px;
-            border: 4px solid #FFFF00;
-            box-shadow: 0 4px 15px rgba(255, 255, 0, 0.2);
-        }
-        
-        .paso {
-            margin: 20px 0;
-            padding: 30px;
-            background: linear-gradient(135deg, #1a1a00 0%, #0d0d00 100%);
-            border-radius: 20px;
-            border-left: 8px solid #FFFF00;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            font-size: 1.5em;
-            line-height: 1.7;
-            box-shadow: 0 4px 15px rgba(255, 255, 0, 0.15);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .paso::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: 100%;
-            width: 8px;
-            background: linear-gradient(180deg, #FFFF00, #00FF00);
-            transition: width 0.3s;
-        }
-        
-        .paso:hover::before {
-            width: 100%;
-            opacity: 0.1;
-        }
-        
-        .paso:hover {
-            transform: translateX(10px);
-            box-shadow: 0 6px 25px rgba(255, 255, 0, 0.3);
-            border-left-color: #00FF00;
-        }
-        
-        .paso strong {
-            color: #00FF00;
-            font-size: 1.3em;
-            display: block;
-            margin-bottom: 12px;
-            font-weight: 900;
-            text-shadow: 2px 2px 4px rgba(0, 255, 0, 0.3);
-        }
-        
-        .paso.transbordo {
-            border-left-color: #FF6600;
-            background: linear-gradient(135deg, #2a1a00 0%, #1a0d00 100%);
-            animation: pulse-border 2s infinite;
-        }
-        
-        @keyframes pulse-border {
-            0%, 100% { 
-                border-left-color: #FF6600;
-                box-shadow: 0 4px 15px rgba(255, 102, 0, 0.3);
-            }
-            50% { 
-                border-left-color: #FFFF00;
-                box-shadow: 0 6px 25px rgba(255, 255, 0, 0.4);
-            }
-        }
-        
-        .badge {
-            display: inline-block;
-            padding: 8px 18px;
-            border-radius: 25px;
-            font-size: 1em;
-            font-weight: 800;
-            margin-left: 15px;
-            background: linear-gradient(135deg, #00FF00 0%, #00CC00 100%);
-            color: #000000;
-            box-shadow: 0 3px 10px rgba(0, 255, 0, 0.4);
-            border: 2px solid #00FF00;
-        }
-        
-        /* SEGUIMIENTO GPS MODERNO */
-        .tracking-info {
-            background: linear-gradient(135deg, #1a3300 0%, #0d1a00 100%);
-            padding: 35px;
-            margin: 25px;
-            border-radius: 25px;
-            text-align: center;
-            border: 5px solid #00FF00;
-            box-shadow: 0 10px 40px rgba(0, 255, 0, 0.4);
-            animation: glow 2s ease-in-out infinite;
-        }
-        
-        @keyframes glow {
-            0%, 100% { 
-                box-shadow: 0 10px 40px rgba(0, 255, 0, 0.4);
-            }
-            50% { 
-                box-shadow: 0 15px 50px rgba(0, 255, 0, 0.6);
-            }
-        }
-        
-        .tracking-info strong {
-            font-size: 2.2em;
-            color: #00FF00;
-            display: block;
-            margin-bottom: 20px;
-            font-weight: 900;
-            text-shadow: 3px 3px 6px rgba(0, 255, 0, 0.4);
-        }
-        
-        #distanceInfo {
-            font-size: 2.5em;
-            color: #FFFF00;
-            font-weight: 900;
-            text-shadow: 3px 3px 6px rgba(255, 255, 0, 0.4);
-        }
-        
-        .hidden {
-            display: none;
-        }
-        
-        /* ACCESIBILIDAD */
-        *:focus {
-            outline: 6px solid #00FF00;
-            outline-offset: 4px;
-        }
-        
-        /* RESPONSIVE */
-        @media (max-width: 768px) {
-            body {
-                font-size: 16px;
-            }
-            
-            .header h1 {
-                font-size: 2em;
-            }
-            
-            .logo {
-                font-size: 2.5em;
-            }
-            
-            .info-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            #map {
-                height: 350px;
-            }
-            
-            button {
-                font-size: 1.4em;
-                padding: 25px 30px;
-            }
-            
-            label {
-                font-size: 1.5em;
-            }
-            
-            select {
-                font-size: 1.2em;
-                padding: 20px;
-            }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
         }
     </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#fbbf24',
+                        secondary: '#f59e0b',
+                        accent: '#10b981',
+                    },
+                    fontSize: {
+                        'xs': '0.875rem',
+                        'sm': '1rem',
+                        'base': '1.125rem',
+                        'lg': '1.25rem',
+                        'xl': '1.5rem',
+                        '2xl': '1.875rem',
+                        '3xl': '2.25rem',
+                        '4xl': '3rem',
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <div class="header-content">
-                <div class="logo">🚊</div>
-                <div class="header-text">
-                    <h1>NAVEGADOR GDL</h1>
-                    <p class="subtitle">Sistema Accesible con GPS en Tiempo Real</p>
+<body class="bg-gray-950 text-yellow-400 min-h-screen">
+    
+    <!-- Header Moderno -->
+    <header class="glass-effect border-b-4 border-yellow-400 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-4">
+                    <div class="text-5xl animate-pulse-slow">🚊</div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-black text-yellow-400 tracking-tight">
+                            NAVEGADOR GDL
+                        </h1>
+                        <p class="text-sm sm:text-base text-yellow-300 font-semibold">
+                            Sistema Accesible GPS
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Status Badge -->
+                <div id="headerStatus" class="hidden sm:flex items-center space-x-2 px-4 py-2 rounded-full bg-green-500/20 border-2 border-green-500">
+                    <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="text-green-400 font-bold text-sm">EN LÍNEA</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Status Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 animate-slide-in">
+            
+            <!-- GPS Status Card -->
+            <div id="gpsStatus" class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 border-2 border-green-500 shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300">
+                <div class="flex items-start space-x-4">
+                    <div class="text-5xl">📍</div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold text-green-400 mb-2">GPS STATUS</h3>
+                        <p class="text-yellow-300 text-base font-semibold" id="gpsText">
+                            Detectando ubicación...
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Debug Info Card -->
+            <div id="debugInfo" class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 border-2 border-blue-500 shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300">
+                <div class="flex items-start space-x-4">
+                    <div class="text-5xl">🔧</div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold text-blue-400 mb-2">SISTEMA</h3>
+                        <p class="text-yellow-300 text-sm font-mono" id="debugText">
+                            Sistema iniciando...
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Mapa con diseño moderno -->
+        <div class="mb-6 animate-slide-in" style="animation-delay: 0.1s;">
+            <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-2 border-4 border-yellow-400">
+                <div id="map" class="h-96 md:h-[500px] rounded-2xl overflow-hidden"></div>
+            </div>
+        </div>
+        
+        <!-- Controles en Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            
+            <!-- Card Origen -->
+            <div class="animate-slide-in" style="animation-delay: 0.2s;">
+                <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 border-2 border-yellow-400 shadow-xl hover:shadow-2xl transition-all duration-300">
+                    <label for="origen" class="flex items-center space-x-3 mb-4">
+                        <span class="text-4xl">📍</span>
+                        <span class="text-xl font-black text-yellow-400">PUNTO DE PARTIDA</span>
+                    </label>
+                    <select id="origen" 
+                            class="w-full px-6 py-4 text-lg font-bold bg-gray-800 text-yellow-400 border-4 border-yellow-500 rounded-xl focus:ring-4 focus:ring-yellow-500/50 focus:border-green-500 transition-all duration-300 appearance-none cursor-pointer hover:bg-gray-700"
+                            aria-label="Selecciona tu punto de partida">
+                        <option value="">SELECCIONA ORIGEN</option>
+                        <option value="gps">🌐 MI UBICACIÓN GPS</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Card Destino -->
+            <div class="animate-slide-in" style="animation-delay: 0.3s;">
+                <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 border-2 border-yellow-400 shadow-xl hover:shadow-2xl transition-all duration-300">
+                    <label for="destino" class="flex items-center space-x-3 mb-4">
+                        <span class="text-4xl">🎯</span>
+                        <span class="text-xl font-black text-yellow-400">DESTINO</span>
+                    </label>
+                    <select id="destino" 
+                            class="w-full px-6 py-4 text-lg font-bold bg-gray-800 text-yellow-400 border-4 border-yellow-500 rounded-xl focus:ring-4 focus:ring-yellow-500/50 focus:border-green-500 transition-all duration-300 appearance-none cursor-pointer hover:bg-gray-700"
+                            aria-label="Selecciona tu destino">
+                        <option value="">SELECCIONA DESTINO</option>
+                    </select>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Botones de Acción -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            
+            <!-- Botón Calcular -->
+            <button onclick="calcularRuta()" 
+                    class="group relative overflow-hidden gradient-yellow text-black px-8 py-6 rounded-2xl text-xl font-black uppercase tracking-wide shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 border-4 border-yellow-500 hover:border-green-500 focus:ring-4 focus:ring-yellow-500/50 animate-slide-in"
+                    style="animation-delay: 0.4s;"
+                    aria-label="Calcular ruta de transporte">
+                <span class="relative z-10 flex items-center justify-center space-x-3">
+                    <span class="text-3xl">🗺️</span>
+                    <span>CALCULAR RUTA</span>
+                </span>
+                <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-30 transition-opacity duration-300"></div>
+            </button>
+            
+            <!-- Botón Seguimiento -->
+            <button onclick="toggleSeguimiento()" 
+                    class="group relative overflow-hidden gradient-green text-white px-8 py-6 rounded-2xl text-xl font-black uppercase tracking-wide shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 border-4 border-green-500 hover:border-yellow-500 focus:ring-4 focus:ring-green-500/50 animate-slide-in"
+                    style="animation-delay: 0.5s;"
+                    aria-label="Activar seguimiento GPS">
+                <span class="relative z-10 flex items-center justify-center space-x-3">
+                    <span class="text-3xl">📍</span>
+                    <span>SEGUIMIENTO</span>
+                </span>
+                <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-30 transition-opacity duration-300"></div>
+            </button>
+            
+            <!-- Botón Repetir -->
+            <button onclick="leerInstrucciones()" 
+                    class="group relative overflow-hidden gradient-orange text-white px-8 py-6 rounded-2xl text-xl font-black uppercase tracking-wide shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 border-4 border-orange-500 hover:border-yellow-500 focus:ring-4 focus:ring-orange-500/50 animate-slide-in"
+                    style="animation-delay: 0.6s;"
+                    aria-label="Repetir instrucciones de audio">
+                <span class="relative z-10 flex items-center justify-center space-x-3">
+                    <span class="text-3xl">🔊</span>
+                    <span>REPETIR AUDIO</span>
+                </span>
+                <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-30 transition-opacity duration-300"></div>
+            </button>
+            
+        </div>
+        
+        <!-- Card de Seguimiento GPS -->
+        <div id="trackingInfo" class="hidden mb-6 animate-slide-in">
+            <div class="bg-gradient-to-br from-green-900/50 to-green-800/50 rounded-2xl p-8 border-4 border-green-500 shadow-2xl">
+                <div class="text-center">
+                    <div class="text-6xl mb-4 animate-pulse">🎯</div>
+                    <h3 class="text-2xl font-black text-green-400 mb-4">SEGUIMIENTO ACTIVO</h3>
+                    <p id="distanceInfo" class="text-3xl font-black text-yellow-400">
+                        Calculando distancia...
+                    </p>
                 </div>
             </div>
         </div>
         
-        <div class="status-bar">
-            <div id="gpsStatus" class="status-box status-gps">
-                <span class="icon-badge">📍</span>
-                <span>DETECTANDO UBICACIÓN...</span>
-            </div>
-            <div id="debugInfo" class="status-box status-info">
-                <span class="icon-badge">🔧</span>
-                <span>SISTEMA INICIANDO...</span>
-            </div>
-        </div>
+        <!-- Resultados -->
+        <div id="resultado" class="hidden"></div>
         
-        <div class="map-container">
-            <div class="map-wrapper">
-                <div id="map"></div>
-            </div>
-        </div>
-        
-        <div class="controls">
-            <div class="form-group">
-                <label for="origen">
-                    <span class="icon">📍</span>
-                    <span>PUNTO DE PARTIDA:</span>
-                </label>
-                <select id="origen" aria-label="Selecciona tu punto de partida">
-                    <option value="">SELECCIONA ORIGEN</option>
-                    <option value="gps">🌐 MI UBICACIÓN GPS</option>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label for="destino">
-                    <span class="icon">🎯</span>
-                    <span>DESTINO:</span>
-                </label>
-                <select id="destino" aria-label="Selecciona tu destino">
-                    <option value="">SELECCIONA DESTINO</option>
-                </select>
-            </div>
-        </div>
-        
-        <div class="button-group">
-            <button class="btn-primary" onclick="calcularRuta()" aria-label="Calcular ruta de transporte">
-                🗺️ CALCULAR RUTA
-            </button>
-            <button class="btn-success" onclick="toggleSeguimiento()" aria-label="Activar seguimiento GPS">
-                📍 SEGUIMIENTO GPS
-            </button>
-            <button class="btn-warning" onclick="leerInstrucciones()" aria-label="Repetir instrucciones">
-                🔊 REPETIR AUDIO
-            </button>
-        </div>
-        
-        <div id="trackingInfo" class="tracking-info hidden">
-            <strong>🎯 SEGUIMIENTO ACTIVO</strong>
-            <p id="distanceInfo">Calculando distancia...</p>
-        </div>
-        
-        <div id="resultado" class="resultado hidden"></div>
     </div>
-
+    
+    <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
     <script>
         let map, userMarker, routeLayer, watchId;
         let currentPosition = null;
@@ -675,18 +336,12 @@
         speechSynthesis.onvoiceschanged = seleccionarMejorVoz;
         
         function hablar(texto, urgente = false) {
-            if (!('speechSynthesis' in window)) {
-                console.warn('Síntesis de voz no disponible');
-                return;
-            }
+            if (!('speechSynthesis' in window)) return;
             
             try {
-                if (!urgente && speechSynthesis.speaking) {
-                    return;
-                }
+                if (!urgente && speechSynthesis.speaking) return;
                 
                 speechSynthesis.cancel();
-                
                 const utterance = new SpeechSynthesisUtterance(texto);
                 utterance.lang = 'es-MX';
                 utterance.rate = 0.85;
@@ -696,10 +351,6 @@
                 if (vozSeleccionada) {
                     utterance.voice = vozSeleccionada;
                 }
-                
-                utterance.onerror = (e) => {
-                    console.error('Error de voz:', e);
-                };
                 
                 speechSynthesis.speak(utterance);
             } catch (error) {
@@ -716,7 +367,6 @@
                 }).addTo(map);
             } catch (error) {
                 console.error('Error al iniciar mapa:', error);
-                document.getElementById('debugInfo').innerHTML = '<span class="icon-badge">❌</span><span>ERROR EN MAPA</span>';
             }
         }
         
@@ -757,19 +407,14 @@
         
         function obtenerUbicacion() {
             if (!navigator.geolocation) {
-                document.getElementById('gpsStatus').innerHTML = '<span class="icon-badge">❌</span><span>GPS NO DISPONIBLE</span>';
-                document.getElementById('gpsStatus').classList.add('error');
+                document.getElementById('gpsText').textContent = 'GPS NO DISPONIBLE';
+                document.getElementById('gpsStatus').classList.remove('border-green-500');
+                document.getElementById('gpsStatus').classList.add('border-red-500');
                 hablar('GPS no disponible en este dispositivo', true);
                 return;
             }
             
-            document.getElementById('gpsStatus').innerHTML = '<span class="icon-badge">⏳</span><span>OBTENIENDO GPS...</span>';
-            
-            const opciones = {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
-            };
+            document.getElementById('gpsText').textContent = 'Obteniendo GPS...';
             
             navigator.geolocation.getCurrentPosition(
                 (position) => {
@@ -779,10 +424,9 @@
                         accuracy: position.coords.accuracy
                     };
                     
-                    document.getElementById('debugInfo').innerHTML = 
-                        `<span class="icon-badge">🔧</span><span>GPS: ${currentPosition.lat.toFixed(6)}, ${currentPosition.lng.toFixed(6)}<br>Precisión: ${Math.round(currentPosition.accuracy)}m</span>`;
-                    document.getElementById('gpsStatus').innerHTML = '<span class="icon-badge">✅</span><span>GPS ACTIVO</span>';
-                    document.getElementById('gpsStatus').classList.remove('error');
+                    document.getElementById('debugText').innerHTML = 
+                        `GPS: ${currentPosition.lat.toFixed(6)}, ${currentPosition.lng.toFixed(6)}<br>Precisión: ${Math.round(currentPosition.accuracy)}m`;
+                    document.getElementById('gpsText').textContent = '✅ GPS ACTIVO';
                     
                     if (userMarker) {
                         userMarker.setLatLng([currentPosition.lat, currentPosition.lng]);
@@ -802,7 +446,7 @@
                     hablar('G P S activado correctamente');
                 },
                 (error) => {
-                    let mensaje = 'Error desconocido de GPS';
+                    let mensaje = 'Error de GPS';
                     switch(error.code) {
                         case error.PERMISSION_DENIED:
                             mensaje = 'PERMISO GPS DENEGADO';
@@ -813,15 +457,15 @@
                             hablar('No se pudo obtener tu ubicación', true);
                             break;
                         case error.TIMEOUT:
-                            mensaje = 'TIEMPO DE ESPERA AGOTADO';
+                            mensaje = 'TIEMPO AGOTADO';
                             hablar('La ubicación tardó demasiado', true);
                             break;
                     }
-                    document.getElementById('gpsStatus').innerHTML = `<span class="icon-badge">❌</span><span>${mensaje}</span>`;
-                    document.getElementById('gpsStatus').classList.add('error');
-                    document.getElementById('debugInfo').innerHTML = `<span class="icon-badge">🔧</span><span>ERROR: ${error.message}</span>`;
+                    document.getElementById('gpsText').textContent = mensaje;
+                    document.getElementById('gpsStatus').classList.remove('border-green-500');
+                    document.getElementById('gpsStatus').classList.add('border-red-500');
                 },
-                opciones
+                {enableHighAccuracy: true, timeout: 10000, maximumAge: 0}
             );
         }
         
@@ -837,7 +481,7 @@
         }
         
         function encontrarEstacionCercana() {
-            if (!currentPosition) return null;
+            if (!currentPosition) return;
             
             fetch('/estacion-cercana', {
                 method: 'POST',
@@ -848,12 +492,9 @@
             .then(data => {
                 const distM = Math.round(data.distancia);
                 const tipoIcon = data.tipo === 'tren' ? '🚊' : '🚌';
-                document.getElementById('gpsStatus').innerHTML = 
-                    `<span class="icon-badge">✅</span><span>MÁS CERCANA:<br>${tipoIcon} <strong>${data.estacion}</strong><br>(${distM} METROS)</span>`;
+                document.getElementById('gpsText').innerHTML = 
+                    `✅ Más cercana:<br>${tipoIcon} <strong>${data.estacion}</strong> (${distM}m)`;
                 hablar(`Estación más cercana: ${data.estacion}. A ${distM} metros`);
-            })
-            .catch(error => {
-                console.error('Error al buscar estación:', error);
             });
         }
         
@@ -886,10 +527,6 @@
                 .then(data => {
                     origen = data.estacion;
                     continuarCalculo(origen, destino);
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    hablar('Error al buscar estación', true);
                 });
             } else {
                 continuarCalculo(origen, destino);
@@ -986,63 +623,129 @@
         function mostrarResultado(data, origen, destino) {
             const resultado = document.getElementById('resultado');
             resultado.classList.remove('hidden');
+            resultado.classList.add('animate-slide-in');
             
-            let html = `<h2>🗺️ RUTA CALCULADA</h2>`;
-            
-            html += `<div class="info-grid">`;
-            html += `<div class="info-item"><strong>📍 ORIGEN</strong><div>${origen}</div></div>`;
-            html += `<div class="info-item"><strong>🎯 DESTINO</strong><div>${destino}</div></div>`;
-            html += `<div class="info-item"><strong>⏱️ TIEMPO</strong><div>${data.tiempo} MIN</div></div>`;
-            html += `<div class="info-item"><strong>🚉 PARADAS</strong><div>${data.paradas}</div></div>`;
-            html += `</div>`;
-            
-            html += `<div class="ruta-pasos"><h3>📋 INSTRUCCIONES:</h3>`;
+            let html = `
+                <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-8 border-4 border-yellow-400 shadow-2xl">
+                    <div class="text-center mb-8">
+                        <div class="text-6xl mb-4">🗺️</div>
+                        <h2 class="text-4xl font-black text-yellow-400 mb-2">RUTA CALCULADA</h2>
+                        <div class="h-1 w-32 bg-gradient-to-r from-yellow-400 to-green-500 mx-auto rounded-full"></div>
+                    </div>
+                    
+                    <!-- Info Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                        <div class="bg-gray-950 rounded-2xl p-6 border-2 border-yellow-500 text-center hover:scale-105 transition-all">
+                            <div class="text-3xl mb-2">📍</div>
+                            <p class="text-sm text-green-400 font-bold mb-2">ORIGEN</p>
+                            <p class="text-lg font-black text-yellow-400">${origen}</p>
+                        </div>
+                        <div class="bg-gray-950 rounded-2xl p-6 border-2 border-yellow-500 text-center hover:scale-105 transition-all">
+                            <div class="text-3xl mb-2">🎯</div>
+                            <p class="text-sm text-green-400 font-bold mb-2">DESTINO</p>
+                            <p class="text-lg font-black text-yellow-400">${destino}</p>
+                        </div>
+                        <div class="bg-gray-950 rounded-2xl p-6 border-2 border-yellow-500 text-center hover:scale-105 transition-all">
+                            <div class="text-3xl mb-2">⏱️</div>
+                            <p class="text-sm text-green-400 font-bold mb-2">TIEMPO</p>
+                            <p class="text-lg font-black text-yellow-400">${data.tiempo} MIN</p>
+                        </div>
+                        <div class="bg-gray-950 rounded-2xl p-6 border-2 border-yellow-500 text-center hover:scale-105 transition-all">
+                            <div class="text-3xl mb-2">🚉</div>
+                            <p class="text-sm text-green-400 font-bold mb-2">PARADAS</p>
+                            <p class="text-lg font-black text-yellow-400">${data.paradas}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Instrucciones -->
+                    <div class="bg-gray-950 rounded-2xl p-8 border-2 border-yellow-500">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="text-4xl">📋</div>
+                            <h3 class="text-3xl font-black text-green-400">INSTRUCCIONES</h3>
+                        </div>
+                        
+                        <div class="space-y-4">
+            `;
             
             if (data.tipo === 'directa') {
                 const tipo = data.ruta_coords[0].tipo;
                 const tipoTexto = tipo === 'tren' ? '🚊 TREN LIGERO' : '🚌 MACROBÚS';
-                html += `<div class="paso ${tipo}">`;
-                html += `<strong>PASO 1:</strong> Aborda el ${tipoTexto} en la estación <strong>${origen}</strong>`;
-                html += `<span class="badge">${data.linea}</span>`;
-                html += `</div>`;
+                
+                html += `
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-6 border-l-8 border-yellow-500 hover:translate-x-2 transition-all">
+                        <p class="text-green-400 font-black text-2xl mb-3">PASO 1</p>
+                        <p class="text-yellow-300 text-xl font-bold">
+                            Aborda el ${tipoTexto} en la estación <span class="text-yellow-400">${origen}</span>
+                            <span class="inline-block px-4 py-2 bg-green-500 text-black font-black rounded-full text-lg ml-2">${data.linea}</span>
+                        </p>
+                    </div>
+                `;
                 
                 if (data.ruta.length > 3) {
-                    html += `<div class="paso ${tipo}">`;
-                    html += `<strong>PASO 2:</strong> Permanece a bordo. Pasarás por ${data.ruta.length - 2} estaciones intermedias`;
-                    html += `</div>`;
+                    html += `
+                        <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-6 border-l-8 border-yellow-500 hover:translate-x-2 transition-all">
+                            <p class="text-green-400 font-black text-2xl mb-3">PASO 2</p>
+                            <p class="text-yellow-300 text-xl font-bold">
+                                Permanece a bordo. Pasarás por <span class="text-yellow-400">${data.ruta.length - 2}</span> estaciones intermedias
+                            </p>
+                        </div>
+                    `;
                 }
                 
-                html += `<div class="paso ${tipo}">`;
-                html += `<strong>PASO ${data.ruta.length > 3 ? '3' : '2'}:</strong> Desciende en la estación <strong>${destino}</strong>`;
-                html += `</div>`;
+                html += `
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-6 border-l-8 border-yellow-500 hover:translate-x-2 transition-all">
+                        <p class="text-green-400 font-black text-2xl mb-3">PASO ${data.ruta.length > 3 ? '3' : '2'}</p>
+                        <p class="text-yellow-300 text-xl font-bold">
+                            Desciende en la estación <span class="text-yellow-400">${destino}</span>
+                        </p>
+                    </div>
+                `;
             } else {
                 const tipo1 = data.ruta_coords[0].tipo;
                 const tipo2 = data.ruta_coords[data.ruta_coords.length-1].tipo;
                 const texto1 = tipo1 === 'tren' ? '🚊 TREN' : '🚌 MACRO';
                 const texto2 = tipo2 === 'tren' ? '🚊 TREN' : '🚌 MACRO';
                 
-                html += `<div class="paso ${tipo1}">`;
-                html += `<strong>PASO 1:</strong> Aborda ${texto1} en <strong>${origen}</strong>`;
-                html += `<span class="badge">${data.linea1}</span>`;
-                html += `</div>`;
-                
-                html += `<div class="paso transbordo">`;
-                html += `<strong>PASO 2:</strong> 🔄 TRANSBORDO - Desciende en <strong>${data.transbordo}</strong> y cambia de línea`;
-                html += `</div>`;
-                
-                html += `<div class="paso ${tipo2}">`;
-                html += `<strong>PASO 3:</strong> Continúa en ${texto2}`;
-                html += `<span class="badge">${data.linea2}</span>`;
-                html += `</div>`;
-                
-                html += `<div class="paso ${tipo2}">`;
-                html += `<strong>PASO 4:</strong> Desciende en <strong>${destino}</strong>`;
-                html += `</div>`;
+                html += `
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-6 border-l-8 border-yellow-500 hover:translate-x-2 transition-all">
+                        <p class="text-green-400 font-black text-2xl mb-3">PASO 1</p>
+                        <p class="text-yellow-300 text-xl font-bold">
+                            Aborda ${texto1} en <span class="text-yellow-400">${origen}</span>
+                            <span class="inline-block px-4 py-2 bg-green-500 text-black font-black rounded-full text-lg ml-2">${data.linea1}</span>
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-orange-900/50 to-orange-800/50 rounded-xl p-6 border-l-8 border-orange-500 hover:translate-x-2 transition-all animate-pulse">
+                        <p class="text-orange-400 font-black text-2xl mb-3">PASO 2 - 🔄 TRANSBORDO</p>
+                        <p class="text-yellow-300 text-xl font-bold">
+                            Desciende en <span class="text-yellow-400">${data.transbordo}</span> y cambia de línea
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-6 border-l-8 border-yellow-500 hover:translate-x-2 transition-all">
+                        <p class="text-green-400 font-black text-2xl mb-3">PASO 3</p>
+                        <p class="text-yellow-300 text-xl font-bold">
+                            Continúa en ${texto2}
+                            <span class="inline-block px-4 py-2 bg-green-500 text-black font-black rounded-full text-lg ml-2">${data.linea2}</span>
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-6 border-l-8 border-yellow-500 hover:translate-x-2 transition-all">
+                        <p class="text-green-400 font-black text-2xl mb-3">PASO 4</p>
+                        <p class="text-yellow-300 text-xl font-bold">
+                            Desciende en <span class="text-yellow-400">${destino}</span>
+                        </p>
+                    </div>
+                `;
             }
             
-            html += `</div>`;
-            resultado.innerHTML = html;
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
             
+            resultado.innerHTML = html;
             resultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         
@@ -1052,7 +755,7 @@
             }
             
             const latlngs = rutaCoords.map(e => [e.lat, e.lng]);
-            const color = colores[rutaCoords[0].linea] || '#FFFF00';
+            const color = colores[rutaCoords[0].linea] || '#fbbf24';
             
             routeLayer = L.polyline(latlngs, {
                 color: color,
@@ -1097,12 +800,6 @@
             document.getElementById('trackingInfo').classList.remove('hidden');
             hablar('Seguimiento G P S iniciado. Te avisaré cuando te acerques al destino');
             
-            const opciones = {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
-            };
-            
             watchId = navigator.geolocation.watchPosition(
                 (position) => {
                     currentPosition = {
@@ -1119,10 +816,8 @@
                 },
                 (error) => {
                     console.error('Error GPS seguimiento:', error);
-                    document.getElementById('distanceInfo').innerHTML = 
-                        '❌ ERROR EN SEGUIMIENTO GPS';
                 },
-                opciones
+                {enableHighAccuracy: true, timeout: 10000, maximumAge: 0}
             );
         }
         
@@ -1148,7 +843,7 @@
             
             const distM = Math.round(dist * 1000);
             document.getElementById('distanceInfo').innerHTML = 
-                `📏 DISTANCIA A ${destino.nombre}:<br><strong style="font-size:2.5em">${distM} METROS</strong>`;
+                `📏 ${distM} METROS<br><span class="text-2xl">a ${destino.nombre}</span>`;
             
             if (distM <= 1000 && distM > 500 && ultimaDistanciaAnunciada !== 1000) {
                 hablar('Te encuentras a mil metros del destino', true);
